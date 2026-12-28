@@ -2,7 +2,14 @@
 % A minimalist Beamer theme, port of the Touying "quarto-clean" theme.
 % Load with \usetheme{Clean} (file must sit next to your .tex, or on TEXMF path).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{beamerthemeClean}[2026/06/30 v0.2 Clean Beamer theme]
+\ProvidesPackage{beamerthemeClean}[2026/12/28 v0.3 Clean Beamer theme]
+
+% ----------------------------------------------------------------------
+% Options:  \usetheme[hide-slide-numbers]{Clean}  drops the x / y counter.
+% ----------------------------------------------------------------------
+\newif\ifclean@hidenumbers
+\DeclareOptionBeamer{hide-slide-numbers}[true]{\csname clean@hidenumbers#1\endcsname}
+\ProcessOptionsBeamer
 
 \mode<presentation>
 
@@ -22,11 +29,14 @@
 % ----------------------------------------------------------------------
 % Colours  (mirrored from the Typst clean theme)
 %   jet/foreground #131516 · primary #107895 · secondary #9A2515
+% Everything below refers to these names, and Beamer resolves them on use, so
+% re-\definecolor-ing one after \usetheme{Clean} recolours the whole deck.
 % ----------------------------------------------------------------------
 \definecolor{cleanJet}{HTML}{131516}
 \definecolor{cleanPrimary}{HTML}{107895}
 \definecolor{cleanSecondary}{HTML}{9A2515}
 \definecolor{cleanBg}{HTML}{FFFFFF}
+\definecolor{cleanHighlight}{HTML}{E64173} % default of \cleanfg / \cleanbg
 
 \setbeamercolor{normal text}{fg=cleanJet, bg=cleanBg}
 \setbeamercolor{alerted text}{fg=cleanSecondary}
@@ -50,6 +60,23 @@
 
 \setbeamercolor{section title}{fg=cleanPrimary}
 \setbeamercolor{footline}{fg=cleanJet}
+
+% \beamergotobutton & co.: solid primary pill, white text (Typst `button`).
+\setbeamercolor{button}{fg=cleanBg, bg=cleanPrimary}
+
+% Links in the primary colour. Citations are links too, but keep the colour of
+% the surrounding text, as in the Typst theme (an empty value means "inherit").
+\hypersetup{colorlinks=true, linkcolor=cleanPrimary, urlcolor=cleanPrimary,
+            filecolor=cleanPrimary, citecolor=}
+\urlstyle{same}
+% \tableofcontents entries are links too: let their own Beamer colours through
+% (primary for sections, body colour for subsections).
+\addtobeamertemplate{section in toc}{\hypersetup{linkcolor=}}{}
+\addtobeamertemplate{subsection in toc}{\hypersetup{linkcolor=}}{}
+\addtobeamertemplate{subsubsection in toc}{\hypersetup{linkcolor=}}{}
+% Beamer's \appendix writes \translate into a PDF bookmark, which hyperref
+% drops with a warning; hand it the plain word instead.
+\pdfstringdefDisableCommands{\def\translate#1{#1}}
 
 % Blocks: keep all three variants inside the four-token palette. Beamer's
 % default "example" colour is green!50!black, which is off-palette; standard and
@@ -92,6 +119,7 @@
 \setbeamerfont{framesubtitle}{size=\large, shape=\itshape, series=\mdseries}
 \setbeamerfont{footline}{size=\scriptsize}
 \setbeamerfont{section title}{size=\Huge, series=\bfseries}
+\setbeamerfont{button}{size=\tiny, series=\robotoregular}
 
 % ----------------------------------------------------------------------
 % Chrome: no navigation symbols, left-aligned, generous margins
@@ -99,6 +127,11 @@
 \setbeamertemplate{navigation symbols}{}
 \setbeamersize{text margin left=2em, text margin right=2em}
 \raggedright
+
+% Frame content starts right below the title, as in the Typst theme, instead of
+% Beamer's vertical centring. An explicit \documentclass[c]{beamer} still wins,
+% and single frames can opt out with \begin{frame}[c].
+\@ifclasswith{beamer}{c}{}{\beamer@centeredfalse}
 
 % ----------------------------------------------------------------------
 % List markers
@@ -131,20 +164,74 @@
     \vspace*{0.15em}%
     {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}\insertframesubtitle\par}%
   \fi
-  \vspace*{0.5em}%
 }
+% [allowframebreaks]: number the continuation frames only ("References",
+% "References II"), so a one-page bibliography isn't titled "References I".
+\setbeamertemplate{frametitle continuation}[from second][\insertcontinuationcountroman]
 
 % ----------------------------------------------------------------------
-% Footline:  slide x / y  (bottom right)
+% Footline:  optional \cleanfooter{...} text (left), slide x / y (right)
+%   y is the last frame before \appendix, so backup slides don't inflate the
+%   total: they read "9 / 8", "10 / 8", ... as in the Typst theme.
 % ----------------------------------------------------------------------
+\newcommand{\clean@footer}{}
+\newcommand{\cleanfooter}[1]{\def\clean@footer{#1}}
+% Beamer releases without appendix counters fall back to the overall total.
+\providecommand{\insertmainframenumber}{\inserttotalframenumber}
+
 \setbeamertemplate{footline}{%
   \hbox{%
     \begin{beamercolorbox}[wd=\paperwidth, ht=2.5ex, dp=1.5ex,
-                           leftskip=2em, rightskip=2em]{footline}%
+                           leftskip=\Gm@lmargin, rightskip=\Gm@rmargin]{footline}%
       \usebeamerfont{footline}%
-      \hfill\insertframenumber\,/\,\inserttotalframenumber%
+      {\hypersetup{linkcolor=}\clean@footer}\hfill  % \insertshorttitle is a link
+      \ifclean@hidenumbers\else
+        \insertframenumber\,/\,\insertmainframenumber
+      \fi
     \end{beamercolorbox}%
   }%
+}
+
+% ----------------------------------------------------------------------
+% Inline helpers (counterparts of the Typst `fg`, `bg`, `small-cite` and
+% level-3 heading). The first three accept Beamer overlays: \cleanbg<2>{...}
+%   \cleanfg[colour]{text}    coloured text
+%   \cleanbg[colour]{text}    coloured background, rounded; doesn't line-break
+%   \smallcite{\citep{key}}   small, muted text for citations and sources
+%   \cleansubheading{text}    italic primary heading inside a frame
+% ----------------------------------------------------------------------
+\newcommand<>{\cleanfg}[2][cleanHighlight]{\textcolor#3{#1}{#2}}
+\newcommand<>{\cleanbg}[2][cleanHighlight]{\alt#3{\clean@highlight{#1}{#2}}{#2}}
+\newcommand<>{\smallcite}[1]{\uncover#2{{\scriptsize\color{cleanJet!70!cleanBg}#1}}}
+\newcommand{\cleansubheading}[1]{%
+  \par\addvspace{0.8em}%
+  {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}#1\par}%
+  \nobreak\vspace{0.2em}%
+}
+
+% The fill bleeds 0.2em around the text without taking up space, so toggling
+% \cleanbg on an overlay doesn't shift the line.
+\newcommand{\clean@highlight}[2]{%
+  \leavevmode
+  \begingroup
+    \setbox\beamer@tempbox=\hbox{#2}%
+    \begin{pgfpicture}%
+      \pgfsetbaseline{0pt}%
+      \pgfpathrectanglecorners
+        {\pgfpoint{0pt}{-\dp\beamer@tempbox}}%
+        {\pgfpoint{\wd\beamer@tempbox}{\ht\beamer@tempbox}}%
+      \pgfusepath{use as bounding box}%
+      \begin{pgfscope}%
+        \pgfsetfillcolor{#1}%
+        \pgfsetcornersarced{\pgfpoint{2pt}{2pt}}%
+        \pgfpathrectanglecorners
+          {\pgfpoint{-0.2em}{-0.35em}}%
+          {\pgfpoint{\wd\beamer@tempbox+0.2em}{0.95em}}%
+        \pgfusepath{fill}%
+      \end{pgfscope}%
+      \pgftext[left, base]{\box\beamer@tempbox}%
+    \end{pgfpicture}%
+  \endgroup
 }
 
 % ----------------------------------------------------------------------
@@ -160,64 +247,59 @@
 \newcounter{cleancol}
 \newlength{\cleancolwd}
 \newcommand{\clean@authorcells}{}
+\newcommand{\clean@authornames}{}
 
 \newcommand{\cleanauthor}[4]{%
   \stepcounter{cleanauthors}%
   \appto\clean@authorcells{\clean@authorcell{#1}{#2}{#3}{#4}}%
+  \ifx\clean@authornames\@empty\else\appto\clean@authornames{ \and }\fi
+  \appto\clean@authornames{#1}%
+}
+
+% Feed the names to Beamer's own \author, which fills in the PDF "Author"
+% metadata and \insertshortauthor. An explicit \author{...} takes precedence.
+\AtEndPreamble{% (hyperref freezes its PDF metadata at \begin{document})
+  \ifx\beamer@shortauthor\@empty
+    \ifx\clean@authornames\@empty\else
+      \expandafter\author\expandafter{\clean@authornames}%
+    \fi
+  \fi
 }
 
 % One author cell: name (+ ORCID badge), email (mailto link), affiliation.
 \newcommand{\clean@authorcell}[4]{%
+  \ifnum\value{cleancol}=\cleanNcols\relax  % row full: start the next one
+    \par\vspace{1.5em}\setcounter{cleancol}{0}%
+  \fi
   \stepcounter{cleancol}%
   \begin{minipage}[t]{\cleancolwd}%
-    \raggedright
+    \raggedright\leavevmode  % so [t] aligns on the name, not the colour change
     {\usebeamerfont{author}\usebeamercolor[fg]{author}\robotoregular
      #1\ifblank{#2}{}{~\orcidlink{#2}}\par}%
     \ifblank{#3}{}{{\footnotesize\itshape
       \href{mailto:#3}{\textcolor{cleanJet}{#3}}\par}}%
     \ifblank{#4}{}{{\small\itshape\textcolor{cleanJet}{#4}\par}}%
   \end{minipage}%
-  \ifnum\value{cleancol}<\cleanNcols\relax
-    \hfill
-  \else
-    \par\vspace{1.5em}\setcounter{cleancol}{0}%
-  \fi
+  \ifnum\value{cleancol}<\cleanNcols\relax\hspace{1.5em}\fi
 }
 
-% Pad the final (partial) row with empty cells so every row has exactly
-% \cleanNcols column slots. Without this, a last row of two cells in a 3-column
-% grid (5, 8, 11... authors) is "[A]\hfill[B]\hfill", and the equal \hfill glue
-% drifts B toward the slide centre instead of seating it under column 2.
-% Pads go into \clean@gridcells (a per-render copy), never into
-% \clean@authorcells itself, so rendering the title page more than once
-% doesn't accumulate phantom cells.
-\newcommand{\clean@padgrid}{%
-  \@tempcnta=\value{cleanauthors}\relax
-  \loop\ifnum\@tempcnta>\cleanNcols\relax \advance\@tempcnta-\cleanNcols\relax\repeat
-  \ifnum\@tempcnta<\cleanNcols\relax
-    \@tempcntb=\cleanNcols\relax \advance\@tempcntb-\@tempcnta\relax
-    \loop\ifnum\@tempcntb>0\relax
-      \appto\clean@gridcells{\clean@authorcell{}{}{}{}}%
-      \advance\@tempcntb-1\relax
-    \repeat
-  \fi
-}
-
-% Lay the accumulated cells out in min(n,3) equal-width columns.
+% Lay the accumulated cells out in min(n,3) equal columns. Columns sit at a
+% fixed pitch of \textwidth/n, so a partial last row lines up with the others.
 \newcommand{\clean@rendergrid}{%
   \edef\cleanNcols{\ifnum\value{cleanauthors}<3 \number\value{cleanauthors}\else3\fi}%
   \setlength{\cleancolwd}{\dimexpr\textwidth/\cleanNcols-1.5em\relax}%
   \setcounter{cleancol}{0}%
-  \let\clean@gridcells\clean@authorcells
-  \clean@padgrid
-  \clean@gridcells\par
+  \clean@authorcells\par
 }
 
 % ----------------------------------------------------------------------
 % Title page
 % ----------------------------------------------------------------------
+% \clean@vfil centres the title and section pages whatever the frame alignment:
+% its filll glue outweighs the fill Beamer puts below top-aligned frames.
+\newcommand{\clean@vfil}{\vspace*{0pt plus 1filll}}
 \setbeamertemplate{title page}{%
-  \vfill
+  \clean@vfil
   {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}%
   \ifx\insertsubtitle\@empty\else
     \vspace*{0.3em}%
@@ -229,7 +311,7 @@
     % A document-level \institute{...} still shows beneath the grid (per-author
     % affiliation goes in \cleanauthor's 4th argument).
     \ifx\insertinstitute\@empty\else
-      \vspace*{0.2em}%
+      \vspace*{0.9em}%
       {\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertinstitute\par}%
     \fi
   \else
@@ -241,17 +323,17 @@
   \fi
   \vspace*{0.9em}%
   {\usebeamerfont{date}\usebeamercolor[fg]{date}\insertdate\par}%
-  \vfill
+  \clean@vfil
 }
 
 % ----------------------------------------------------------------------
 % Section slide (mirrors Touying's "= Section" auto slide)
 % ----------------------------------------------------------------------
 \setbeamertemplate{section page}{%
-  \vfill
+  \clean@vfil
   {\usebeamerfont{section title}\usebeamercolor[fg]{section title}%
    \insertsectionhead\par}%
-  \vfill
+  \clean@vfil
 }
 \AtBeginSection[]{%
   \begin{frame}[plain, noframenumbering]

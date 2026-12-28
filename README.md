@@ -8,88 +8,164 @@
 A minimalist Beamer theme — a LaTeX port of the Typst
 [`touying-quarto-clean`](https://typst.app/universe/package/touying-quarto-clean/)
 slide theme (itself based on Grant McDermott's *Clean* theme for Quarto +
-Reveal.js).
-
-
-See the rendered result in **[`demo.pdf`](demo.pdf)**
+Reveal.js). It tracks version **0.2.1** of the Typst package.
 
 <p align="center">
-  <a href="demo.pdf"><img src="assets/demo-thumb.png" width="480"
-     alt="Preview of the first slide — click for the full demo.pdf"></a>
+  <a href="demo.pdf"><img src="assets/demo-thumb.png" width="800"
+     alt="Six slides from the demo deck: title page, nested lists, emphasis and buttons, citations, blocks, and a table"></a>
 </p>
 
-## Use
+The full rendered deck is **[`demo.pdf`](demo.pdf)**; its source,
+[`demo.tex`](demo.tex), is a good starting point for your own slides.
 
-Put `beamerthemeClean.sty` next to your `.tex` file and:
+## Quick start
+
+Put [`beamerthemeClean.sty`](beamerthemeClean.sty) next to your `.tex` file:
 
 ```latex
-\documentclass[aspectratio=169]{beamer}
+\documentclass[aspectratio=169, 11pt]{beamer}
+\usepackage[T1]{fontenc}
 \usepackage[sfdefault, light]{roboto}
-\usepackage[scaled]{FiraMono}
+\usepackage[scaled, lining]{FiraMono}
+\usefonttheme[onlymath]{serif}   % serif maths, as in the Typst theme
 \usetheme{Clean}
+
+\title{A title}
+\subtitle{A subtitle}
+\cleanauthor{Your Name}{0009-0007-1967-8304}{you@inst.edu}{Your Institution}
+
+\begin{document}
+\maketitle
+
+\section{A section}              % adds a section slide
+
+\begin{frame}{Frame title}{Optional subtitle}
+  Content.
+\end{frame}
+
+\end{document}
 ```
 
-Alternatively clone the repo and use the `demo.tex` as a template or fork the repo and import using Overleaf's GitHub integration.
+Compile with `latexmk -pdf`. On Overleaf, fork this repo and import it through
+the GitHub integration, or upload the `.sty` to an existing project.
 
-See [`demo.tex`](demo.tex) for a full, self-contained example.
+The log may show a harmless ``Font shape `T1/cmss/l/n' undefined`` warning; the
+preamble of [`demo.tex`](demo.tex) shows how to silence it.
 
 ## Features
 
-- **Left-aligned frame titles** with an optional italic, primary-coloured
-  subtitle (`\framesubtitle`).
-- **List markers** in the primary accent: level 1 filled triangle, level 2
-  arrow, level 3 dot; enumerate nesting `1.` / `i.` / `a.`.
-- **Slide counter** `x / y` in the bottom-right footer.
-- **Automatic section slides** — every `\section{...}` produces a large
-  primary-coloured section page (via `\AtBeginSection`).
-- `\alert{...}` uses the secondary accent colour; `\textcolor{cleanPrimary}{...}`
-  (and `cleanSecondary`, `cleanJet`) are available for inline colour.
-- A richer **title page** with an authors grid — see below.
+- **Frame titles** are left-aligned, with an optional italic subtitle in the
+  primary colour. Content starts right below them.
+- **Section slides** are created by every `\section{...}`. Use `\section*{...}`
+  to skip one.
+- **List markers** use the primary colour: a filled triangle, then arrows for
+  nested items; numbered lists nest as `1.` / `i.` / `a.`.
+- **Slide counter** `x / y` in the footer. Title and section slides are not
+  counted, and `y` stops at the last frame before `\appendix`.
+- **Title page** with an [author grid](#title-page), ORCID badges included.
+- **Links, blocks, captions and buttons** follow the theme palette.
+- **PDF metadata** (title and authors) is filled in for you; add
+  `\keywords{...}` and `\subject{...}` if you need them.
 
-### Author grid with ORCID
+### Commands
 
-Instead of `\author`, you can list authors with optional ORCID, email and
-affiliation. Each call adds one cell; the title page lays them out in up to three
-columns:
+| command | what it does |
+|---|---|
+| `\alert{text}` | emphasis in the secondary colour |
+| `\cleanfg[colour]{text}` | coloured text (pink by default) |
+| `\cleanbg[colour]{text}` | coloured, rounded background; stays on one line |
+| `\smallcite{\citep{key}}` | small, muted text for citations and sources |
+| `\cleansubheading{text}` | a second italic heading inside a frame |
+| `\cleanfooter{text}` | text on the left of the footer |
+| `\cleanauthor{name}{orcid}{email}{affiliation}` | one cell of the author grid |
+| `\hyperlink{label}{\beamergotobutton{text}}` | button that jumps to `\begin{frame}[label=label]` |
+
+`\alert`, `\cleanfg`, `\cleanbg` and `\smallcite` accept Beamer overlays, e.g.
+`\cleanbg<2>{text}`.
+
+### Title page
+
+Instead of `\author`, list the authors one by one. They are laid out in up to
+three columns:
 
 ```latex
 \cleanauthor{Your Name}{0009-0007-1967-8304}{you@inst.edu}{Your Institution}
 \cleanauthor{Coauthor}{}{coauthor@other.edu}{Other Institution}
 ```
 
-Any of the ORCID / email / affiliation arguments may be left empty (`{}`). Put
-each author's affiliation in the 4th argument; a document-level `\institute{...}`
-is still shown beneath the grid if you set one. If no `\cleanauthor` is given, the
-title page falls back to plain `\author` / `\institute`.
+ORCID, email and affiliation can each be left empty (`{}`). A document-level
+`\institute{...}` is shown beneath the grid. Without any `\cleanauthor`, the
+title page uses plain `\author` / `\institute`.
+
+### Appendix and backup slides
+
+```latex
+\appendix
+\section{Appendix}
+\begin{frame}[label=robustness]{Robustness checks}
+  ...
+\end{frame}
+```
+
+After `\appendix` the counter keeps running but the total doesn't: with nine
+main slides, the first backup slide reads `10 / 9`.
+
+## Customisation
+
+**Slide numbers.** `\usetheme[hide-slide-numbers]{Clean}` removes the counter.
+
+**Footer.** `\cleanfooter{\insertshorttitle}` adds text (or a logo, with
+`\includegraphics`) on the left.
+
+**Colours.** Redefine any of these after `\usetheme{Clean}` and the whole deck
+follows, body text included:
+
+| name | default | used for |
+|---|---|---|
+| `cleanPrimary` | `#107895` | subtitles, markers, links, buttons, section slides |
+| `cleanSecondary` | `#9A2515` | `\alert`, alert blocks |
+| `cleanJet` | `#131516` | text |
+| `cleanBg` | `#FFFFFF` | background |
+| `cleanHighlight` | `#E64173` | default of `\cleanfg` and `\cleanbg` |
+
+```latex
+\usetheme{Clean}
+\definecolor{cleanPrimary}{HTML}{009F8C}
+```
+
+**Vertical alignment.** To centre the content of every frame, load Beamer with
+the `c` option: `\documentclass[c]{beamer}`. For a single frame, use
+`\begin{frame}[c]`.
+
+**Handout.** `\documentclass[handout]{beamer}` collapses overlays into one page
+per frame.
 
 ## Citations
 
 The demo uses [`biblatex-chicago`](https://ctan.org/pkg/biblatex-chicago) with the
-`biber` backend for true Chicago author–date references:
+`biber` backend for Chicago author–date references:
 
 ```latex
 \usepackage[authordate, backend=biber, natbib=true]{biblatex-chicago}
 \addbibresource{references.bib}
 ```
 
-`natbib=true` exposes the familiar `\citet` / `\citep` commands **alongside**
-biblatex's native `\textcite` / `\parencite`, so all four work:
+Load it before `\usetheme{Clean}`, so that URLs and DOIs are set in the body font.
+With `natbib=true`, the `\citet` / `\citep` commands work alongside biblatex's own:
 
-| command                | renders                            |
-|------------------------|------------------------------------|
-| `\citet{key}`          | Callaway and Sant'Anna (2021)      |
-| `\citep{key}`          | (Callaway and Sant'Anna 2021)      |
-| `\textcite{key}`       | Callaway and Sant'Anna (2021)      |
-| `\parencite{key}`      | (Callaway and Sant'Anna 2021)      |
+| command | renders |
+|---|---|
+| `\citet{key}` or `\textcite{key}` | Callaway and Sant'Anna (2021) |
+| `\citep{key}` or `\parencite{key}` | (Callaway and Sant'Anna 2021) |
+| `\smallcite{\citep{key}}` | the same, small and muted |
 
-biber runs automatically under `latexmk` in CI. Print the bibliography with
-`\printbibliography`.
+Print the bibliography with `\printbibliography[heading=none]` in a
+`\begin{frame}[allowframebreaks]{References}`. `latexmk` runs `biber` for you.
 
-## Figures
+## Figures and tables
 
-Drop a `.png` or `.pdf` next to your `.tex` and include it the usual way — both
-raster and vector figures work under pdflatex, and captions are styled to match
-the theme (small, primary-coloured label):
+Include `.png` and `.pdf` files as usual; captions are small, with the label in
+the primary colour:
 
 ```latex
 \begin{figure}
@@ -98,36 +174,44 @@ the theme (small, primary-coloured label):
 \end{figure}
 ```
 
-The `figures/` directory holds the two examples used by the demo
-(`example-plot.png`, `example-diagram.pdf`), generated by the stdlib-only
-`figures/make_figures.py`.
+For tables, `booktabs` rules suit the theme. To highlight a row, load Beamer with
+the `xcolor=table` option and start the row with `\rowcolor{cleanPrimary!15}`.
 
-## Fonts & engine
+To place text next to a figure, use `\begin{columns}[T, onlytextwidth]`, which
+aligns the columns at the top and with the frame title.
 
-The baseline uses **pdflatex** with the `roboto` and `FiraMono` packages, which
-bundle the fonts inside TeX Live — no system-font install, reliable in CI. Body
-and headings are Roboto Light; code is Fira Mono.
+## Fonts and engine
 
-**Optional LuaLaTeX route** (for true *Fira Code* with ligatures): switch to
-LuaLaTeX and use `fontspec`:
+The default is **pdfLaTeX** with the `roboto` and `FiraMono` packages. Both ship
+their fonts with TeX Live, so there is nothing else to install.
+
+The theme also works with **LuaLaTeX**, for example to use *Fira Code* as in the
+Typst theme. Replace the `fontenc` and `FiraMono` lines with:
 
 ```latex
 \usepackage{fontspec}
 \setmonofont{Fira Code}
 ```
 
-This needs the font available on the build machine (Fira Code is not guaranteed
-to be in TeX Live, so vendor the `.ttf`s or install them on the runner) and the
-workflow set to `latexmk_use_lualatex: true`. The pdflatex baseline avoids all of
-that, which is why it's the default.
+Fira Code is not part of TeX Live: install it on your system first.
 
-## Building
+## Building the demo
 
-This repo does not assume any local LaTeX install. Every push is compiled by
-GitHub Actions, which uploads the resulting `demo.pdf` as a build artifact
-(Actions → latest run → Artifacts → `demo-pdf`).
+```bash
+latexmk -pdf demo.tex
+```
 
-To build locally: `latexmk -pdf demo.tex`.
+A full TeX Live or MacTeX has everything it needs. On BasicTeX or another small
+installation, add:
+
+```bash
+sudo tlmgr install beamer roboto fira microtype orcidlink booktabs \
+  biblatex biblatex-chicago biber latexmk csquotes \
+  figureversions fontaxes koma-script mweights sansmathaccent xkeyval xstring
+```
+
+GitHub Actions also compiles the demo on every push and uploads the result as an
+artifact (Actions → latest run → Artifacts → `demo-pdf`).
 
 ## License & attribution
 
