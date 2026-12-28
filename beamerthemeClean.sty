@@ -2,7 +2,7 @@
 % A minimalist Beamer theme, port of the Touying "quarto-clean" theme.
 % Load with \usetheme{Clean} (file must sit next to your .tex, or on TEXMF path).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{beamerthemeClean}[2026/12/28 v0.3 Clean Beamer theme]
+\ProvidesPackage{beamerthemeClean}[2026/12/28 v0.4 Clean Beamer theme]
 
 % ----------------------------------------------------------------------
 % Options:  \usetheme[hide-slide-numbers]{Clean}  drops the x / y counter.
@@ -233,6 +233,118 @@
     \end{pgfpicture}%
   \endgroup
 }
+
+% ----------------------------------------------------------------------
+% Callouts: titled boxes with the look, colours and icons of Quarto's, in five
+% types (note, tip, important, warning, caution). Used like a Beamer block:
+%   \begin{callout-note}{Title} ... \end{callout-note}
+% An empty title shows the type's name; overlays work as in \begin{block}<2->.
+% One colour per type: frame, icon and title background all derive from it.
+% ----------------------------------------------------------------------
+\definecolor{cleanNote}{HTML}{0758E5}
+\definecolor{cleanTip}{HTML}{00A047}
+\definecolor{cleanImportant}{HTML}{CC1914}
+\definecolor{cleanWarning}{HTML}{EB9113}
+\definecolor{cleanCaution}{HTML}{FC5300}
+
+% Icons come from FontAwesome. Any version the deck loads itself is used as is;
+% otherwise version 5 is loaded, if installed. Without it callouts have no icon.
+\AtEndPreamble{%
+  \ifcsdef{faIcon}{}{%
+    \IfFileExists{fontawesome5.sty}{\RequirePackage{fontawesome5}}{}}%
+}
+\newcommand{\clean@icon}[1]{\ifcsdef{#1}{\csuse{#1}\hspace{0.35em}}{}}
+
+\newsavebox{\clean@callouttitle}
+\newsavebox{\clean@calloutbody}
+\newlength{\clean@calloutsep}
+\newlength{\clean@calloutmid}  % height of the line between body and title
+\newlength{\clean@callouttop}
+
+% Arguments: colour, icon command names (the first defined one wins), title.
+\newenvironment{clean@callout}[3]{%
+  \par\addvspace{0.8em}%
+  \setlength{\clean@calloutsep}{0.45em}%
+  \def\clean@calloutcolor{#1}%
+  \let\clean@colorhook\beamer@colorhook
+  \sbox{\clean@callouttitle}{%
+    \begin{minipage}[b]{\dimexpr\linewidth-2\clean@calloutsep\relax}%
+      \raggedright\strut\textcolor{#1}{\forcsvlist{\clean@icon}{#2}}#3\strut
+    \end{minipage}}%
+  \begin{lrbox}{\clean@calloutbody}%
+    \begin{minipage}[b]{\dimexpr\linewidth-2\clean@calloutsep\relax}%
+      \raggedright
+}{%
+    \end{minipage}%
+  \end{lrbox}%
+  \ifdim\dimexpr\ht\clean@calloutbody+\dp\clean@calloutbody\relax>0pt
+    % Same depth with or without descenders, so neighbouring boxes match.
+    \ifdim\dp\clean@calloutbody<\dp\strutbox
+      \dp\clean@calloutbody=\dp\strutbox
+    \fi
+    \setlength{\clean@calloutmid}{\dimexpr\ht\clean@calloutbody
+      +\dp\clean@calloutbody+1.35\clean@calloutsep\relax}%
+  \else  % title only
+    \setlength{\clean@calloutmid}{0pt}%
+  \fi
+  \setlength{\clean@callouttop}{\dimexpr\clean@calloutmid+\clean@calloutsep
+    +\ht\clean@callouttitle+\dp\clean@callouttitle\relax}%
+  % The boxes go on top of the picture, not inside it, and the body comes last:
+  % a \pause in the body must keep covering whatever follows the callout, which
+  % the graphics scopes of a picture would prevent. Likewise, \beamer@colorhook
+  % (dimming under \setbeamercovered{transparent}) is reset to its value before
+  % the body, so that a \pause doesn't dim the frame of its own callout.
+  \noindent
+  \hbox to\linewidth{%
+    \rlap{\let\beamer@colorhook\clean@colorhook\clean@calloutframe}%
+    \hskip\clean@calloutsep
+    \rlap{\raise\dimexpr\clean@calloutmid+0.35\clean@calloutsep
+      +\dp\clean@callouttitle\relax\box\clean@callouttitle}%
+    \raise\dimexpr0.35\clean@calloutsep+\dp\clean@calloutbody\relax
+      \box\clean@calloutbody
+    \hss}%
+  \par\addvspace{\medskipamount}%
+}
+\newcommand{\clean@calloutframe}{%
+  \begin{pgfpicture}%
+    \pgfpathrectanglecorners{\pgfpointorigin}%
+      {\pgfpoint{\linewidth}{\clean@callouttop}}%
+    \pgfusepath{use as bounding box}%
+    \begin{pgfscope}%
+      \clean@calloutoutline
+      \pgfusepath{clip}%
+      \pgfsetfillcolor{\clean@calloutcolor!15!cleanBg}%
+      \pgfsetcornersarced{\pgfpointorigin}%
+      \pgfpathrectanglecorners{\pgfpoint{0pt}{\clean@calloutmid}}%
+        {\pgfpoint{\linewidth}{\clean@callouttop}}%
+      \pgfusepath{fill}%
+    \end{pgfscope}%
+    \pgfsetlinewidth{0.4pt}%
+    \pgfsetstrokecolor{\clean@calloutcolor!75!cleanBg}%
+    \clean@calloutoutline
+    \pgfusepath{stroke}%
+  \end{pgfpicture}%
+}
+\newcommand{\clean@calloutoutline}{%
+  \pgfsetcornersarced{\pgfpoint{2pt}{2pt}}%
+  \pgfpathrectanglecorners{\pgfpoint{0.2pt}{0.2pt}}%
+    {\pgfpoint{\linewidth-0.2pt}{\clean@callouttop-0.2pt}}%
+}
+
+\newcommand{\clean@newcallout}[3]{%
+  \newenvironment<>{callout-#1}[1]{%
+    \begin{actionenv}##2%
+      \begin{clean@callout}{clean#2}{#3}{\ifblank{##1}{#2}{##1}}%
+  }{%
+      \end{clean@callout}%
+    \end{actionenv}%
+  }%
+}
+\clean@newcallout{note}{Note}{faInfo}
+\clean@newcallout{tip}{Tip}{faLightbulb}
+\clean@newcallout{important}{Important}{faExclamation}
+\clean@newcallout{warning}{Warning}{faExclamationTriangle, faTriangleExclamation}
+\clean@newcallout{caution}{Caution}{faFire}
 
 % ----------------------------------------------------------------------
 % Author grid (title slide) — optional richer API:

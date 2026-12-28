@@ -12,7 +12,7 @@ Reveal.js). It tracks version **0.2.1** of the Typst package.
 
 <p align="center">
   <a href="demo.pdf"><img src="assets/demo-thumb.png" width="800"
-     alt="Six slides from the demo deck: title page, nested lists, emphasis and buttons, citations, blocks, and a table"></a>
+     alt="Six slides from the demo deck: title page, nested lists, emphasis and buttons, citations, callouts, and a table"></a>
 </p>
 
 The full rendered deck is **[`demo.pdf`](demo.pdf)**; its source,
@@ -64,6 +64,7 @@ preamble of [`demo.tex`](demo.tex) shows how to silence it.
   counted, and `y` stops at the last frame before `\appendix`.
 - **Title page** with an [author grid](#title-page), ORCID badges included.
 - **Links, blocks, captions and buttons** follow the theme palette.
+- **[Callouts](#callouts)** are boxed blocks in five types, as in Quarto.
 - **PDF metadata** (title and authors) is filled in for you; add
   `\keywords{...}` and `\subject{...}` if you need them.
 
@@ -82,6 +83,29 @@ preamble of [`demo.tex`](demo.tex) shows how to silence it.
 
 `\alert`, `\cleanfg`, `\cleanbg` and `\smallcite` accept Beamer overlays, e.g.
 `\cleanbg<2>{text}`.
+
+### Callouts
+
+Titled boxes with the look of
+[Quarto's callouts](https://quarto.org/docs/authoring/callouts.html). They are
+used like Beamer's `block`, overlays included:
+
+```latex
+\begin{callout-note}{Regression specification}
+  The main specification is as follows: ...
+\end{callout-note}
+
+\begin{callout-warning}<2->{}   % an empty title shows "Warning"
+  ...
+\end{callout-warning}
+```
+
+The five types are `callout-note`, `callout-tip`, `callout-important`,
+`callout-warning` and `callout-caution`. Icons come from the `fontawesome5`
+package; if it is not installed, the boxes simply have no icon.
+
+Beamer's own `block`, `alertblock` and `exampleblock` are unboxed: a coloured title
+with plain text below.
 
 ### Title page
 
@@ -127,10 +151,16 @@ follows, body text included:
 | `cleanJet` | `#131516` | text |
 | `cleanBg` | `#FFFFFF` | background |
 | `cleanHighlight` | `#E64173` | default of `\cleanfg` and `\cleanbg` |
+| `cleanNote` | `#0758E5` | `callout-note` |
+| `cleanTip` | `#00A047` | `callout-tip` |
+| `cleanImportant` | `#CC1914` | `callout-important` |
+| `cleanWarning` | `#EB9113` | `callout-warning` |
+| `cleanCaution` | `#FC5300` | `callout-caution` |
 
 ```latex
 \usetheme{Clean}
 \definecolor{cleanPrimary}{HTML}{009F8C}
+\colorlet{cleanNote}{cleanPrimary}   % notes in the primary colour
 ```
 
 **Vertical alignment.** To centre the content of every frame, load Beamer with
@@ -205,7 +235,7 @@ A full TeX Live or MacTeX has everything it needs. On BasicTeX or another small
 installation, add:
 
 ```bash
-sudo tlmgr install beamer roboto fira microtype orcidlink booktabs \
+sudo tlmgr install beamer roboto fira fontawesome5 microtype orcidlink booktabs \
   biblatex biblatex-chicago biber latexmk csquotes \
   figureversions fontaxes koma-script mweights sansmathaccent xkeyval xstring
 ```
