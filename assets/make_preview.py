@@ -9,7 +9,7 @@ from pathlib import Path
 import fitz
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = [1, 3, 5, 6, 7, 15]  # 1-based pages of demo.pdf
+PAGES = [1, 3, 5, 6, 8, 16]  # 1-based pages of demo.pdf
 COLUMNS = 2
 WIDTH = 720  # px per slide
 GAP = 16

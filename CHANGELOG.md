@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] — 2026-12-28
+
+### Added
+- **Callouts** with the look of Quarto's: `callout-note`, `callout-tip`,
+  `callout-important`, `callout-warning` and `callout-caution`. They are used
+  like `block`, overlays included, and each type has one colour to redefine
+  (`cleanNote`, `cleanTip`, and so on).
+- The theme now loads `fontawesome5` for the callout icons, unless the deck
+  already loads a version of FontAwesome. Without the package, callouts have no
+  icon.
+- A demo frame for callouts.
+
 ## [0.3.0] — 2026-12-28
 
 Catches up with `touying-quarto-clean` 0.2.1.
@@ -90,6 +102,7 @@ automatic section slides, a title-page author grid with ORCID badges,
 `biblatex-chicago` citations, figure examples, and a GitHub Actions build that
 compiles the demo and uploads `demo.pdf`.
 
+[0.4.0]: https://github.com/andrerecio/clean-beamer/releases/tag/v0.4
 [0.3.0]: https://github.com/andrerecio/clean-beamer/releases/tag/v0.3
 [0.2.0]: https://github.com/andrerecio/clean-beamer/releases/tag/v0.2
 [0.1.0]: https://github.com/andrerecio/clean-beamer/releases/tag/v0.1

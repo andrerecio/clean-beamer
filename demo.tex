@@ -116,12 +116,9 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Components}{Blocks and equations}
-  \begin{block}{Regression specification}
-    The main specification is as follows:
-    \[
-      y_{it} = X_{it}\beta + \mu_i + \varepsilon_{it}
-    \]
+\begin{frame}{Components}{Blocks}
+  \begin{block}{A standard block}
+    Block titles use the primary accent.
   \end{block}
   \begin{alertblock}{An alert block}
     Alert blocks use the secondary accent.
@@ -129,6 +126,33 @@
   \begin{exampleblock}{An example block}
     Example blocks stay within the theme palette too (not Beamer's default green).
   \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Components}{Callouts, with the look of Quarto's}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{callout-note}{Regression specification}
+        The main specification is as follows:
+        \[
+          y_{it} = X_{it}\beta + \mu_i + \varepsilon_{it}
+        \]
+      \end{callout-note}
+      \begin{callout-tip}{}
+        An empty title shows the type.
+      \end{callout-tip}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{callout-important}{Important}
+        For what must not be missed.
+      \end{callout-important}
+      \begin{callout-warning}{Warning}
+        For possible problems.
+      \end{callout-warning}
+      \begin{callout-caution}{Caution}
+        For risky choices.
+      \end{callout-caution}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \begin{frame}[fragile]{Components}{Columns and code}
