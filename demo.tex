@@ -1,7 +1,7 @@
-% demo.tex — test harness for the Clean theme.
-% Compiles with pdflatex (default in CI). See README.md for the optional
-% LuaLaTeX / Fira Code route.
-\documentclass[aspectratio=169, 11pt]{beamer}
+% demo.tex — living example and test harness for the Clean theme.
+% Build with `latexmk -pdf demo.tex`. See README.md for the LuaLaTeX route.
+% (xcolor=table is only needed for \rowcolor in the table example.)
+\documentclass[aspectratio=169, 11pt, xcolor=table]{beamer}
 
 % --- Fonts: Roboto Light (text) + Fira Mono (code) -------------------
 % These packages ship the fonts inside TeX Live, so no system-font install
@@ -19,12 +19,15 @@
 \makeatletter\input{t1cmss.fd}\makeatother
 \DeclareFontShape{T1}{cmss}{l}{n}{<->ssub * cmss/m/n}{}
 \usepackage[sfdefault, light]{roboto}
-\usepackage[scaled]{FiraMono}
+\usepackage[scaled, lining]{FiraMono}
 \usepackage{microtype}
+\usefonttheme[onlymath]{serif} % serif maths, as in the Typst theme
+
+\usepackage{booktabs}
 
 % --- Bibliography: true Chicago author–date via biblatex-chicago -----
 % biblatex-chicago loads biblatex with the Chicago authordate style; biber
-% is the backend and latexmk runs it automatically in CI.
+% is the backend and latexmk runs it automatically.
 % natbib=true additionally exposes the familiar \citet / \citep commands
 % (mapped onto the Chicago author–date engine), alongside biblatex's own
 % \textcite / \parencite.
@@ -74,23 +77,51 @@
   Next, we'll briefly review some theme-specific components.
 \end{frame}
 
-\begin{frame}{Additional Theme Features}{Some extra things you can do with the clean theme}
-  Special classes for emphasis
+\section{Components}
+
+\begin{frame}[label=emphasis]{Components}{Emphasis, links and buttons}
+  Special commands for emphasis
   \begin{itemize}
-    \item \alert{alerted text} uses the secondary accent colour.
-    \item \textcolor{cleanPrimary}{custom-coloured text} via \texttt{\textbackslash textcolor}.
+    \item \texttt{\textbackslash alert} for default emphasis, e.g.\
+      \alert{the second accent colour}.
+    \item \texttt{\textbackslash cleanfg} for custom colour, e.g.\
+      \cleanfg[cleanPrimary]{the primary accent} or \cleanfg{the default}.
+    \item \texttt{\textbackslash cleanbg} for custom background, e.g.\
+      \cleanbg[cleanPrimary!20]{a light tint} or \cleanbg{the default}.
   \end{itemize}
 
-  A short code sample to check the monospace font:
-  \begin{semiverbatim}
-  \texttt{def hello(name):}
-  \texttt{    print(f"hi \{name\}")}
-  \end{semiverbatim}
+  \cleansubheading{Links and cross-references}
+  \begin{itemize}
+    \item Links use the primary accent:
+      \href{https://typst.app/universe/package/touying-quarto-clean/}{the original Typst theme}.
+    \item Beamer's own buttons jump to any labelled frame:
+      \hyperlink{backup}{\beamergotobutton{Appendix}}
+  \end{itemize}
 \end{frame}
 
-\begin{frame}{Blocks}{Standard, alert, and example blocks all stay on-palette}
-  \begin{block}{A standard block}
-    Block titles use the primary accent.
+\begin{frame}{Components}{Citations}
+  Citations come straight from \texttt{references.bib}. The natbib-style
+  commands are available alongside biblatex's own:
+  \begin{itemize}
+    \item Textual: \citet{callaway2021} study staggered adoption.
+    \item Parenthetical: a robustness check \citep{goodman-bacon2021}.
+    \item biblatex equivalents: \textcite{arkhangelsky2024},
+      \parencite{goodman-bacon2021}.
+  \end{itemize}
+
+  \cleansubheading{Small citations}
+  \begin{itemize}
+    \item \alert{Staggered DID}
+      \smallcite{\citep{callaway2021,sun2021,borusyak2024}}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Components}{Blocks and equations}
+  \begin{block}{Regression specification}
+    The main specification is as follows:
+    \[
+      y_{it} = X_{it}\beta + \mu_i + \varepsilon_{it}
+    \]
   \end{block}
   \begin{alertblock}{An alert block}
     Alert blocks use the secondary accent.
@@ -100,22 +131,46 @@
   \end{exampleblock}
 \end{frame}
 
-\begin{frame}{Citations}{Author--year, resolved from a \texttt{.bib} file}
-  Citations come straight from \texttt{references.bib}. The natbib-style
-  commands are available alongside biblatex's own:
-  \begin{itemize}
-    \item Textual: \citet{callaway2021} study staggered adoption.
-    \item Parenthetical: a robustness check \citep{goodman-bacon2021}.
-    \item Multiple, sorted: \citep{callaway2021,arkhangelsky2024}.
-    \item biblatex equivalents also work: \textcite{arkhangelsky2024},
-      \parencite{goodman-bacon2021}.
-  \end{itemize}
+\begin{frame}[fragile]{Components}{Columns and code}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \alert{Column 1}
+
+      Here is a long sentence that will wrap onto the next line as it hits the
+      column width, and continue this way until it stops.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \alert{Column 2}
+
+      Code goes in a \texttt{[fragile]} frame:
+\begin{verbatim}
+def hello(name):
+    print(f"hi {name}")
+\end{verbatim}
+    \end{column}
+  \end{columns}
 \end{frame}
+
+\section{Animations}
+
+\begin{frame}{Animations}{Beamer overlays work as usual}
+  \begin{itemize}
+    \item<1-> Items can appear one at a time,
+    \item<2-> and \texttt{\textbackslash alert}, \texttt{\textbackslash cleanfg} and
+      \texttt{\textbackslash cleanbg} accept overlays:
+      \alert<2>{now}, \cleanfg<3>{then}, \cleanbg<3>[cleanPrimary!20]{both}.
+  \end{itemize}
+
+  \uncover<3->{Add \texttt{handout} to the class options to collapse all steps
+    into one page.}
+\end{frame}
+
+\section{Figures \& Tables}
 
 \begin{frame}{Figures}{External \texttt{.png} and \texttt{.pdf} via \texttt{\textbackslash includegraphics}}
   Drop an image next to your \texttt{.tex} and include it as usual — both raster
   (\texttt{.png}) and vector (\texttt{.pdf}) figures work under pdflatex.
-  \begin{columns}[t]
+  \begin{columns}[t, onlytextwidth]
     \begin{column}{0.5\textwidth}
       \begin{figure}
         \centering
@@ -133,15 +188,51 @@
   \end{columns}
 \end{frame}
 
+\begin{frame}{Tables}{\texttt{booktabs} rules, with one row highlighted}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{lrrrr}
+      \toprule
+      & \multicolumn{2}{c}{Male} & \multicolumn{2}{c}{Female} \\
+      \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+      & Flipper (mm) & Mass (g) & Flipper (mm) & Mass (g) \\
+      \midrule
+      Adelie    & 192.4 & 4043 & 187.8 & 3369 \\
+      \rowcolor{cleanPrimary!15}
+      Gentoo    & 221.5 & 5485 & 212.7 & 4680 \\
+      Chinstrap & 199.9 & 3939 & 191.7 & 3527 \\
+      \bottomrule
+    \end{tabular}
+    \caption{Average size by species and sex, Palmer penguins.}
+  \end{table}
+
+  Highlight a row with \texttt{\textbackslash rowcolor\{cleanPrimary!15\}} (load
+  Beamer with \texttt{xcolor=table}).
+\end{frame}
+
 \section{Summary}
 
-\begin{frame}{Quarto Clean Typst Theme}{LaTeX / Beamer port}
+\begin{frame}{Summary}{LaTeX / Beamer port}
   This deck is a Beamer re-implementation of the Touying clean theme.
   \begin{itemize}
     \item Left-aligned titles, primary accent, triangle list markers.
-    \item Slide counter \(x / y\) in the footer.
-    \item Auto section slides via \texttt{\textbackslash AtBeginSection}.
+    \item Slide counter \(x / y\) in the footer; \(y\) stops at the last frame
+      before \texttt{\textbackslash appendix}.
+    \item Automatic section slides from \texttt{\textbackslash section}.
   \end{itemize}
+\end{frame}
+
+\appendix
+
+\section{Appendix}
+
+\begin{frame}[label=backup]{Backup Slide}{Appendix frames don't change the total}
+  The counter in the corner keeps running, but the total is the one of the main
+  deck.
+
+  \medskip
+  \hyperlink{emphasis}{\beamerreturnbutton{Back to main}}
 \end{frame}
 
 \begin{frame}[allowframebreaks]{References}
